@@ -1,4 +1,5 @@
-import json, math, inspect
+import json, math, inspect, os
+MID=os.environ.get('MID','1')=='1'; BASE=os.environ.get('BASE','pin')
 from Pynite import FEModel3D
 # osi: X sirka, Y vyska, Z hlbka (Z=0 predna, Z=2 zadna), jednotky kN, m
 m=FEModel3D()
@@ -39,7 +40,7 @@ for i,x in enumerate(xs):
         m.add_member(f'P{i}{j}b',f'm{i}{j}',f't{i}{j}','C24','P')
         m.def_support(f'b{i}{j}',True,True,True,False,False,False)
 # nosniky s medzi-uzlami: predny/zadny (x) rozdelit na 0.08,0.53,1.65?,2.0,2.35,3.47,3.92 ; bocne (z)
-fx=[0.08,0.53,1.25,1.65,2.0,2.35,2.75,3.47,3.92]; fz=[0.08,0.53,1.0,1.47,1.92]
+fx=[0.08,0.53,1.25,1.55,2.0,2.45,2.75,3.47,3.92] if MID else [0.08,0.53,1.25,1.65,2.0,2.35,2.75,3.47,3.92]; fz=[0.08,0.53,1.0,1.47,1.92]
 def chain(prefix,pts,mk,rot=0):
     names=[]
     for k,p in enumerate(pts):
@@ -62,6 +63,16 @@ for xi,(xx,tag) in enumerate([(0.08,'L'),(3.92,'P')]):
         else:
             n=f'{tag}z{z}'; m.add_node(n,xx,YB,z); ns.append(n)
     for a,b in zip(ns[:-1],ns[1:]): m.add_member(f'B{tag}{a}{b}',a,b,'C24','B',rotation=90)
+
+midbr=[]
+if MID:
+    for tag,zz in (('F',0.08),('R',1.92)):
+        m.add_node(f'gb{tag}',2.0,0,zz); m.add_node(f'gm{tag}',2.0,1.85,zz)
+        m.add_member(f'P2{tag}a',f'gb{tag}',f'gm{tag}','C24','P'); m.add_member(f'P2{tag}b',f'gm{tag}',f'{tag}x2.0','C24','P')
+        if BASE=='fix': m.def_support(f'gb{tag}',True,True,True,True,True,True)
+        else: m.def_support(f'gb{tag}',True,True,True,False,False,False)
+        for xe in (1.55,2.45):
+            nm_=f'K2{tag}{xe}'; m.add_member(nm_,f'gm{tag}',f'{tag}x{xe}','C24','K'); midbr.append(nm_)
 # vzpery 45 stupnov 0.45 m: v rovine X-Y a Z-Y
 def tn(tag,x,z): 
     n=f'{tag}{x}_{z}'
@@ -82,6 +93,7 @@ for i,x in enumerate(xs):
                 # rozdelit nosnik: pre jednoduchost nahradime vlastny uzol pripojenim (tuhy kontakt) - uzol existuje v fx/fz
             name=f'K{i}{j}{t}'
             m.add_member(name,f'm{i}{j}',tgt,'C24','K'); kb.append(name)
+kb+=midbr
 for k in kb: m.def_releases(k,False,False,False,False,True,True,False,False,False,False,True,True)
 m.add_member_self_weight if False else None
 # vlastna tiaz: PyNite self_weight pri add_member_dist_load; pridame G ako plosne po clenoch
@@ -102,7 +114,7 @@ def node_at(x,z,y=YB):
         if d<bd: bd=d;best=nm
     return best
 # Q1 strecha: 12 kN dynamicky (siet), prve rozdelenie A: 6 predny + 6 zadny nosnik v strede
-for nm,(x,z,P,case) in {'a1':(2.0,0.08,-6,'Q_roofA'),'a2':(2.0,1.92,-6,'Q_roofA'),
+for nm,(x,z,P,case) in {'a1':(1.25,0.08,-6,'Q_roofA'),'a2':(2.75,1.92,-6,'Q_roofA'),
     'b1':(0.08,1.0,-6,'Q_roofB'),'b2':(3.92,1.0,-6,'Q_roofB'),
     'c1':(1.25,0.08,-3,'Q_roofC'),'c2':(2.75,0.08,-3,'Q_roofC'),'c3':(1.25,1.92,-3,'Q_roofC'),'c4':(2.75,1.92,-3,'Q_roofC')}.items():
     m.add_node_load(node_at(x,z),'FY',P,case)
@@ -118,7 +130,7 @@ for nm,mb in m.members.items():
     elif nm.startswith('BL'): m.add_member_dist_load(nm,'FX',1.2,1.2,case='Q_net_roof')
     elif nm.startswith('BP'): m.add_member_dist_load(nm,'FX',-1.2,-1.2,case='Q_net_roof')
 # Q3 pneumatiky: 4+4 kN na zadnom nosniku, +0.5 horizontalne ťah ku stene
-for x in (1.65,2.35):
+for x in ((1.55,2.45) if MID else (1.65,2.35)):
     n=node_at(x,1.92); m.add_node_load(n,'FY',-4.0,'Q_tire'); m.add_node_load(n,'FZ',-0.8,'Q_tireZ')
 # Q4 stena: 2.5 kN vertikalne a 1.2 kN von (−Z) na predny nosnik (x 1.25–2.75)
 for x in (1.25,2.0,2.75):
@@ -219,5 +231,5 @@ for cn in ['S1_roofA','S2_roofB','S3_wall_windZ','S4_swing']:
     dy=min(n.DY[cn] for n in m.nodes.values()); dh=max(max(abs(n.DX[cn]),abs(n.DZ[cn])) for n in m.nodes.values())
     defl[cn]={'dy_mm':dy*1000,'dh_mm':dh*1000}
 res['defl']=defl; res['uc']=ucs
-json.dump(res,open('statika.json','w'),indent=1,default=float)
+json.dump(res,open('statika'+('_mid_'+BASE if MID else '_v9')+'.json','w'),indent=1,default=float)
 print(json.dumps(res,indent=1,default=float))
