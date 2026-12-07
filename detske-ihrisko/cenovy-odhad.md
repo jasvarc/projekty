@@ -2,7 +2,7 @@
 
 Hrubý odhad materiálu v €, bez práce a dopravy, ±25 %. Ceny sú odhady z tržných rozsahov, **nie ponuky**.
 
-| Skupina | Nízka | Stredná | Vysoká | Spoľahlivosť |
+| Skupina | Nízka € | Stredná € | Vysoká € | Spoľ. |
 |---|---|---|---|---|
 | Drevo C24 KVH (≈0,85 m³ nákup) | 380 | 600 | 850 | stredná |
 | Preglejka WBP 18 mm (2 ks 1250×2500) | 180 | 240 | 320 | stredná |
