@@ -43,7 +43,7 @@ const bar=document.getElementById('bar');
 Object.keys(V).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{[el,az]=V[k];draw();mark(k)};bar.appendChild(b)});
 function mark(k){[...bar.children].forEach(b=>b.classList.toggle('on',b.textContent===k))} mark('3D');
 cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,az,el];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag)return;az=drag[2]+(e.clientX-drag[0])*.4;el=Math.max(0,Math.min(90,drag[3]+(e.clientY-drag[1])*.4));draw();mark('')};
+cv.onpointermove=e=>{if(!drag)return;az=drag[2]-(e.clientX-drag[0])*.4;el=Math.max(0,Math.min(90,drag[3]+(e.clientY-drag[1])*.4));draw();mark('')};
 cv.onpointerup=()=>drag=null;
 function hex(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function draw(){
