@@ -1,4 +1,4 @@
-# Statický výpočet – detské ihrisko (v10, so stredovými stĺpmi)
+# Statický výpočet – detské ihrisko (v11, stredové stĺpy, tesárske spoje)
 
 Metóda: priestorový prútový model (PyNite FEM, `statika.py`), Eurocode 5, drevo C24, trieda použitia 3, γM = 1,3, kmod = 0,7 (všetky premenné/dynamické zaťaženia, konzervatívne).
 
