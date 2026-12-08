@@ -4,10 +4,11 @@ Hrubý odhad materiálu v €, bez práce a dopravy, ±25 %. Ceny sú odhady z t
 
 | Skupina | Nízka € | Stredná € | Vysoká € | Spoľ. |
 |---|---|---|---|---|
-| Drevo C24 KVH (≈1,0 m³ nákup) | 450 | 700 | 1000 | stredná |
+| Drevo C24 KVH (≈1,06 m³ nákup) | 480 | 740 | 1060 | stredná |
+| Kolíky a tyč z agátu/duba (spoje) | 30 | 60 | 100 | nízka |
 | Preglejka WBP 18 mm (2 ks 1250×2500) | 180 | 240 | 320 | stredná |
 | Chyty, skrutky, T-matice (40 ks) | 60 | 110 | 180 | nízka |
-| Oceľ – 6 pätiek, vložky, pozink | 340 | 540 | 800 | stredná |
+| Oceľ – 6 pätiek (jediné kovové spojenie konštrukcie), pozink | 300 | 450 | 650 | stredná |
 | Nerez – záves hojdačiek, 8 tyčí, reťaz Ø10, spojky | 300 | 450 | 690 | nízka |
 | Siete (11,8 m², Ø16 oceľové jadro) – hotové | 1200 | 1700 | 2400 | nízka |
 | Hojdačky – sedák + lano ×2 | 200 | 320 | 500 | stredná |
@@ -15,7 +16,7 @@ Hrubý odhad materiálu v €, bez práce a dopravy, ±25 %. Ceny sú odhady z t
 | Betón C20/25 1,2 m³ + kotvy | 150 | 240 | 370 | stredná |
 | Podsyp štrk 2–8 mm (≈18 m³ / 29 t) + geotextília | 500 | 800 | 1300 | nízka |
 | Olej/lazúra, drobný materiál | 60 | 100 | 160 | nízka |
-| **Spolu** | **3460** | **5260** | **7870** | |
+| **Spolu** | **3480** | **5270** | **7880** | |
 
 ## Overené zdroje (orientačné)
 

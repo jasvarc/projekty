@@ -35,12 +35,12 @@ m.add_material('C24',11e6,0.69e6,0.3,4.2)
 sec('P',0.16,0.16); sec('B',0.16,0.20); sec('K',0.08,0.08)
 for i,x in enumerate(xs):
     for j,z in enumerate(zs):
-        m.add_node(f'b{i}{j}',x,0,z); m.add_node(f'm{i}{j}',x,1.85,z); m.add_node(f't{i}{j}',x,YB,z)
+        m.add_node(f'b{i}{j}',x,0,z); m.add_node(f'm{i}{j}',x,1.89,z); m.add_node(f't{i}{j}',x,YB,z)
         m.add_member(f'P{i}{j}a',f'b{i}{j}',f'm{i}{j}','C24','P')
         m.add_member(f'P{i}{j}b',f'm{i}{j}',f't{i}{j}','C24','P')
         m.def_support(f'b{i}{j}',True,True,True,False,False,False)
 # nosniky s medzi-uzlami: predny/zadny (x) rozdelit na 0.08,0.53,1.65?,2.0,2.35,3.47,3.92 ; bocne (z)
-fx=[0.08,0.53,1.25,1.55,2.0,2.45,2.75,3.47,3.92] if MID else [0.08,0.53,1.25,1.65,2.0,2.35,2.75,3.47,3.92]; fz=[0.08,0.53,1.0,1.47,1.92]
+fx=[0.08,0.65,1.25,1.55,1.68,2.0,2.32,2.45,2.75,3.35,3.92] if MID else [0.08,0.53,1.25,1.65,2.0,2.35,2.75,3.47,3.92]; fz=[0.08,0.65,1.0,1.35,1.92]
 def chain(prefix,pts,mk,rot=0):
     names=[]
     for k,p in enumerate(pts):
@@ -67,11 +67,11 @@ for xi,(xx,tag) in enumerate([(0.08,'L'),(3.92,'P')]):
 midbr=[]
 if MID:
     for tag,zz in (('F',0.08),('R',1.92)):
-        m.add_node(f'gb{tag}',2.0,0,zz); m.add_node(f'gm{tag}',2.0,1.85,zz)
+        m.add_node(f'gb{tag}',2.0,0,zz); m.add_node(f'gm{tag}',2.0,2.10,zz)
         m.add_member(f'P2{tag}a',f'gb{tag}',f'gm{tag}','C24','P'); m.add_member(f'P2{tag}b',f'gm{tag}',f'{tag}x2.0','C24','P')
         if BASE=='fix': m.def_support(f'gb{tag}',True,True,True,True,True,True)
         else: m.def_support(f'gb{tag}',True,True,True,False,False,False)
-        for xe in (1.55,2.45):
+        for xe in (1.68,2.32):
             nm_=f'K2{tag}{xe}'; m.add_member(nm_,f'gm{tag}',f'{tag}x{xe}','C24','K'); midbr.append(nm_)
 # vzpery 45 stupnov 0.45 m: v rovine X-Y a Z-Y
 def tn(tag,x,z): 
@@ -80,7 +80,7 @@ def tn(tag,x,z):
 kb=[]
 for i,x in enumerate(xs):
     for j,z in enumerate(zs):
-        sx=0.45 if i==0 else -0.45; sz=0.45 if j==0 else -0.45
+        sx=0.57 if i==0 else -0.57; sz=0.57 if j==0 else -0.57
         # smer X: k nosniku v bode x+sx na priamke z
         for (dx,dz,t) in [(sx,0,'x'),(0,sz,'z')]:
             xe=x+dx; ze=z+dz
@@ -231,5 +231,15 @@ for cn in ['S1_roofA','S2_roofB','S3_wall_windZ','S4_swing']:
     dy=min(n.DY[cn] for n in m.nodes.values()); dh=max(max(abs(n.DX[cn]),abs(n.DZ[cn])) for n in m.nodes.values())
     defl[cn]={'dy_mm':dy*1000,'dh_mm':dh*1000}
 res['defl']=defl; res['uc']=ucs
-json.dump(res,open('statika'+('_mid_'+BASE if MID else '_v9')+'.json','w'),indent=1,default=float)
+ex={'Mmid':0,'Vmid':0,'Vcorner':0,'Mcorner':0}
+for cn in cases:
+    for nm,mb in m.members.items():
+        if not nm.startswith('B'): continue
+        for end,xx in (('i',0),('j',mb.L())):
+            nd=mb.i_node.name if end=='i' else mb.j_node.name
+            M=max(abs(mb.moment('Mz',xx,cn)),abs(mb.moment('My',xx,cn))); V=max(abs(mb.shear('Fy',xx,cn)),abs(mb.shear('Fz',xx,cn)))
+            if nd in ('Fx2.0','Rx2.0'): ex['Mmid']=max(ex['Mmid'],M); ex['Vmid']=max(ex['Vmid'],V)
+            if nd in ('t00','t01','t10','t11'): ex['Vcorner']=max(ex['Vcorner'],V); ex['Mcorner']=max(ex['Mcorner'],M)
+res['spoje']=ex
+json.dump(res,open('statika_v11.json','w'),indent=1,default=float)
 print(json.dumps(res,indent=1,default=float))
